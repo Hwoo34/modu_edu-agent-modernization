@@ -27,3 +27,18 @@
 | 참고 | `catalog/pricing.py:20-21` | 할인율이 소수(예: 12.5)가 되면 `//`가 float을 돌려줘 「3,810.0원」처럼 보일 수 있다(추측). 지금 설정은 정수 | 소수 할인율 요구가 생기면 변환 방침을 정한다 |
 | 참고 | `.claude/worktrees/repro-1` | `git status`에 변경됨으로 뜬다. 앱 코드가 아니고 `[범위]`와 무관 | 커밋할 때 섞지 않는다 |
 | 참고 | `notes/FEATURE_MAP.md` | 새 파일 `catalog/pricing.py` 반영 필요 | 메인 대화가 반영함 |
+
+---
+
+## 두 번째 리뷰 (requesting-code-review · 범위 baseline-2..fixed-2)
+
+결론: 필수 수정 없음. 범위와 명세를 지켰고 `check.py 2`는 전부 통과했다.
+
+확인한 것: 바뀐 앱 파일은 수정 파일 5개(pricing.py 신규 · shop_views.py · member.py · context_processors.py · header_extra.html)뿐이다. 장바구니의 10원 반올림과 0.9 하드코딩, 주문의 0.9 하드코딩, 배너의 「10%」 글자가 `pricing.member_price` · `discount_rate`로 모였고 설정 접근은 `pricing.py` 한 곳이다. 검사 출력: `[회귀 테스트] 4개 중 4개 통과` · `[재현 테스트] 3개 중 3개 통과` · `test_2_ids.py — 4개 중 4개 통과`.
+
+| 구분 | 파일:줄 | 문제 | 고칠 방법 |
+|---|---|---|---|
+| 필수 수정 | 없음 | 없음 | 없음 |
+| 참고 | `catalog/pricing.py:20-21` | 할인율이 정수가 아니면(예: 12.5) `discounted % 10`이 소수를 만들어 금액 글자가 어긋날 수 있다(추측: 실행하지 않음) | 필요해지면 할인율 단위를 정한다. 지금은 조치 불필요 |
+| 참고 | `catalog/context_processors.py:12` | 모든 요청에서 설정 사전을 직접 인덱싱한다. 세션에 등급 밖 값이 들어가면 KeyError 가능. 등급 선택 뷰(`shop_views.py:30`)가 막아 지금은 도달하지 않는다 | 방어가 필요하면 `.get`을 쓴다 |
+| 참고 | `catalog/pricing.py:19` | `if not rate: return price`는 할인율 0일 때만 도는 분기이며 결과는 계산식과 같다 | 조치 불필요 |
